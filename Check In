@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F5EDE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SHOUSE Check-In">
+<meta name="description" content="A practical self-assessment to identify which SHOUSE area needs the most support right now.">
+<title>SHOUSE Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --sand: #F5EDE6;
+    --sand-mid: #EFE2D8;
+    --sand-dark: #E0CCBF;
+    --salmon: #C4725A;
+    --salmon-light: #EFCFC4;
+    --salmon-dark: #9E5240;
+    --clay: #8B5E52;
+    --ink: #2C2018;
+    --ink-soft: #5A4538;
+    --ink-muted: #8C7468;
+    --white: #FFFCFA;
+    --border: rgba(140, 116, 104, 0.2);
+    --border-med: rgba(140, 116, 104, 0.35);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 20px rgba(44, 32, 24, 0.08);
+    --shadow-lg: 0 8px 40px rgba(44, 32, 24, 0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    animation: fadeIn 0.35s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NAV BAR ── */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--sand);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .nav.scrolled { border-color: var(--border); }
+  .nav-logo {
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .nav-logo span { color: var(--salmon); }
+  .nav-menu {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-btn:hover { color: var(--ink); background: var(--sand-mid); }
+  .nav-btn.active-nav { color: var(--salmon-dark); font-weight: 500; }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    flex: 1;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 1.25rem 2rem;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--salmon);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(26px, 7vw, 34px);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-family: 'Lora', serif;
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .lead {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+    text-decoration: none;
+    padding: 13px 24px;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--salmon);
+    color: var(--white);
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--salmon-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-muted);
+    border: 1px solid var(--border-med);
+    width: 100%;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .btn-ghost:hover { background: var(--sand-mid); color: var(--ink); }
+  .btn-outline {
+    background: transparent;
+    color: var(--salmon-dark);
+    border: 1.5px solid var(--salmon-light);
+    width: 100%;
+  }
+  .btn-outline:hover { background: var(--salmon-light); }
+  .btn-sm { font-size: 13px; padding: 9px 16px; border-radius: var(--radius-sm); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 0.75rem; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── SPACERS ── */
+  .mt-sm { margin-top: 0.5rem; }
+  .mt-md { margin-top: 1rem; }
+  .mt-lg { margin-top: 1.5rem; }
+  .mt-xl { margin-top: 2rem; }
+  .mb-sm { margin-bottom: 0.5rem; }
+  .mb-md { margin-bottom: 1rem; }
+  .mb-lg { margin-bottom: 1.5rem; }
+
+
+  /* ═══════════════════════════════════
+     SCREEN 1: WELCOME
+  ═══════════════════════════════════ */
+  #screen-welcome .hero {
+    padding-top: 2rem;
+    padding-bottom: 1rem;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--salmon-light);
+    color: var(--salmon-dark);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.02em;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--salmon);
+    display: inline-block;
+  }
+  .hero-divider {
+    width: 40px;
+    height: 2px;
+    background: var(--salmon);
+    border-radius: 2px;
+    margin: 1.25rem 0;
+  }
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 1.25rem 0;
+  }
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .feature-list li::before {
+    content: '→';
+    color: var(--salmon);
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .disclaimer {
+    background: var(--sand-mid);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+    border-left: 2px solid var(--salmon-light);
+    margin: 1.25rem 0;
+  }
+  .pillar-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 1rem 0;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--white);
+    border: 1px solid var(--border-med);
+    color: var(--ink-soft);
+  }
+  .chip-letter {
+    color: var(--salmon-dark);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+
+
+  /* ═══════════════════════════════════
+     SCREEN 2: QUIZ
+  ═══════════════════════════════════ */
+  .quiz-header {
+    padding-top: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  .progress-pct {
+    font-size: 12px;
+    color: var(--salmon);
+    font-weight: 500;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--sand-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--salmon);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .q-block {
+    padding: 1.5rem 0;
+  }
+  .q-pillar-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--salmon-dark);
+    background: var(--salmon-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+  }
+  .q-text {
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+  .scale-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .scale-options {
+    display: flex;
+    gap: 8px;
+  }
+  .scale-option {
+    flex: 1;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-med);
+    background: var(--white);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: all 0.15s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .scale-option:hover {
+    border-color: var(--salmon-light);
+    background: var(--salmon-light);
+    color: var(--salmon-dark);
+  }
+  .scale-option.selected {
+    border-color: var(--salmon);
+    background: var(--salmon);
+    color: var(--white);
+  }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+  }
+  .scale-labels span {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+  .quiz-nav .btn { width: auto; flex: 1; }
+  .btn-prev {
+    background: transparent;
+    border: 1px solid var(--border-med);
+    color: var(--ink-muted);
+    flex: 0 0 auto !important;
+    padding: 13px 18px !important;
+  }
+  .btn-prev:hover { background: var(--sand-mid); }
+
+
+  /* ═══════════════════════════════════
+     SCREEN 3: RESULTS
+  ═══════════════════════════════════ */
+  .results-hero {
+    padding: 1.5rem 0 1rem;
+  }
+  .result-pillar-banner {
+    background: var(--salmon);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    color: var(--white);
+    margin-bottom: 1.25rem;
+  }
+  .result-pillar-banner .eyebrow { color: rgba(255,255,255,0.7); }
+  .result-pillar-banner h2 {
+    font-family: 'Lora', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+  }
+  .result-pillar-banner p { color: rgba(255,255,255,0.85); font-size: 14px; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .score-cell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-cell.top {
+    border-color: var(--salmon-light);
+    background: #FFF8F6;
+  }
+  .score-cell.top::after {
+    content: '●';
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    font-size: 7px;
+    color: var(--salmon);
+  }
+  .score-cell-letter {
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--salmon-dark);
+    display: block;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .score-cell-name {
+    font-size: 10px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .score-cell-bar-track {
+    height: 4px;
+    background: var(--sand-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .score-cell-bar-fill {
+    height: 100%;
+    background: var(--salmon);
+    border-radius: 2px;
+  }
+  .score-cell-num {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    display: block;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--salmon);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .step-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.625rem;
+  }
+  .step-type {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+  .step-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .reflect-card {
+    background: var(--sand-mid);
+    border-radius: var(--radius);
+    padding: 1.125rem 1.25rem;
+    margin-bottom: 0.625rem;
+    border-left: 2px solid var(--salmon);
+  }
+  .reflect-card p {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .script-card {
+    background: var(--ink);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 0.625rem;
+  }
+  .script-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .script-card p {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.6;
+  }
+  .results-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+
+
+  /* ═══════════════════════════════════
+     SCREEN 4: RESOURCES
+  ═══════════════════════════════════ */
+  .resources-header {
+    padding: 1.5rem 0 1rem;
+  }
+  .pillar-tab-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 1.25rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .pillar-tab-row::-webkit-scrollbar { display: none; }
+  .pillar-tab {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-med);
+    background: var(--white);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pillar-tab:hover { border-color: var(--salmon-light); color: var(--ink); }
+  .pillar-tab.active { background: var(--salmon); border-color: var(--salmon); color: var(--white); }
+  .pillar-panel { display: none; }
+  .pillar-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  .pillar-intro {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--salmon);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .pillar-intro-title {
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .pillar-intro-sub {
+    font-size: 12px;
+    color: var(--salmon-dark);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .accordion-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+  }
+  .accordion-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.125rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    text-align: left;
+  }
+  .accordion-trigger:hover { background: var(--sand-mid); }
+  .accordion-icon {
+    font-size: 18px;
+    color: var(--ink-muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .accordion-item.open .accordion-icon { transform: rotate(45deg); }
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.2s;
+    padding: 0 1.125rem;
+  }
+  .accordion-item.open .accordion-body {
+    max-height: 600px;
+    padding: 0 1.125rem 1rem;
+  }
+  .accordion-body p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 0.75rem;
+  }
+  .resource-item {
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .resource-item::before {
+    content: '→';
+    color: var(--salmon);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+
+  /* ═══════════════════════════════════
+     SCREEN 5: ABOUT / BOOK
+  ═══════════════════════════════════ */
+  .about-header {
+    padding: 1.5rem 0 1rem;
+  }
+  .about-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .about-top {
+    background: var(--ink);
+    padding: 1.75rem 1.5rem;
+  }
+  .about-top .eyebrow { color: rgba(255,255,255,0.5); font-size: 11px; }
+  .about-top h2 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+  .about-top p { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+  .about-body { padding: 1.25rem 1.5rem; }
+  .about-body p { font-size: 14px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 0.75rem; }
+  .about-body p:last-child { margin-bottom: 0; }
+  .credential-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+  .credential-list li {
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+  .credential-list li::before {
+    content: '—';
+    color: var(--salmon);
+    flex-shrink: 0;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+  }
+  .service-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.125rem 1.25rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .service-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--salmon);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .service-card h3 { font-size: 14px; margin-bottom: 0.2rem; }
+  .service-card p { font-size: 13px; line-height: 1.5; }
+  .book-card {
+    background: var(--salmon);
+    border-radius: var(--radius);
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .book-card .eyebrow { color: rgba(255,255,255,0.7); text-align: center; display: block; }
+  .book-card h2 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .book-card p { font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 1.25rem; line-height: 1.5; }
+  .btn-white {
+    background: var(--white);
+    color: var(--salmon-dark);
+    border: none;
+    width: 100%;
+    font-weight: 500;
+  }
+  .btn-white:hover { background: var(--sand); }
+  .boundary-box {
+    background: var(--sand-mid);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    border-left: 2px solid var(--salmon-light);
+    margin-bottom: 1rem;
+  }
+  .boundary-box h3 { font-size: 14px; margin-bottom: 0.5rem; }
+  .boundary-box p { font-size: 13px; line-height: 1.55; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+    font-size: 12px;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════
+     SCREEN 1: WELCOME
+═══════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <nav class="nav" id="nav-welcome">
+    <span class="nav-logo"><span>S</span>HOUSE Check-In</span>
+    <div class="nav-menu">
+      <button class="nav-btn" onclick="goTo('screen-resources')">Resources</button>
+      <button class="nav-btn" onclick="goTo('screen-about')">About</button>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="hero">
+      <div class="hero-badge">Free · 5-minute check-in</div>
+      <h1>Build systems that actually hold.</h1>
+      <p class="lead">A short, practical self-assessment to identify which part of your life needs the most structural support — right now.</p>
+      <div class="hero-divider"></div>
+      <p style="font-size:14px; color:var(--ink-muted); margin-bottom:0.75rem;">This check-in covers all six SHOUSE pillars:</p>
+      <div class="pillar-chips">
+        <span class="chip"><span class="chip-letter">S</span>Safety</span>
+        <span class="chip"><span class="chip-letter">H</span>Habits</span>
+        <span class="chip"><span class="chip-letter">O</span>Ownership</span>
+        <span class="chip"><span class="chip-letter">U</span>Understanding</span>
+        <span class="chip"><span class="chip-letter">S</span>Structure</span>
+        <span class="chip"><span class="chip-letter">E</span>Ethics</span>
+      </div>
+      <ul class="feature-list">
+        <li>12 questions, rated 1–5</li>
+        <li>Identifies your highest-need SHOUSE area</li>
+        <li>Personalized next steps, scripts, and reflection prompts</li>
+        <li>No login, no data stored, completely private</li>
+      </ul>
+      <div class="disclaimer">
+        This is a practical, educational self-assessment — not a clinical tool or diagnostic instrument. It does not replace therapy, medical care, or crisis support.
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">Start the check-in →</button>
+      <button class="btn btn-ghost mt-sm" onclick="goTo('screen-resources')" style="margin-top:0.625rem;">Browse resources first</button>
+    </div>
+  </div>
+  <div class="footer">Dr. Amanda Shouse · Springfield, MO · Virtual services available</div>
+</div>
+
+
+<!-- ═══════════════════
+     SCREEN 2: QUIZ
+═══════════════════ -->
+<div id="screen-quiz" class="screen">
+  <nav class="nav">
+    <span class="nav-logo"><span>S</span>HOUSE Check-In</span>
+    <button class="nav-btn" onclick="if(confirm('Exit and lose your progress?')) goTo('screen-welcome')">Exit</button>
+  </nav>
+
+  <div class="content">
+    <div class="quiz-header">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span class="progress-label" id="q-label">Question 1 of 12</span>
+          <span class="progress-pct" id="q-pct">8%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="q-progress" style="width:8%"></div></div>
+      </div>
+    </div>
+
+    <div id="q-block" class="q-block">
+      <!-- rendered by JS -->
+    </div>
+
+    <div class="quiz-nav">
+      <button class="btn btn-sm btn-prev" id="btn-prev" onclick="prevQ()">←</button>
+      <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════
+     SCREEN 3: RESULTS
+═══════════════════ -->
+<div id="screen-results" class="screen">
+  <nav class="nav">
+    <span class="nav-logo"><span>S</span>HOUSE Check-In</span>
+    <div class="nav-menu">
+      <button class="nav-btn" onclick="goTo('screen-resources')">Resources</button>
+      <button class="nav-btn" onclick="goTo('screen-about')">About</button>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="results-hero">
+      <span class="eyebrow">Your results</span>
+      <h1 style="font-size:clamp(22px,6vw,28px);" id="res-headline">Your primary area right now:</h1>
+    </div>
+
+    <div class="result-pillar-banner" id="res-banner">
+      <!-- rendered by JS -->
+    </div>
+
+    <span class="section-label">Your scores across all six pillars</span>
+    <div class="score-grid" id="res-score-grid"><!-- rendered by JS --></div>
+
+    <div class="divider"></div>
+
+    <span class="section-label">Three recommended next steps</span>
+    <div id="res-steps"><!-- rendered by JS --></div>
+
+    <div class="divider"></div>
+
+    <span class="section-label">Reflection prompts</span>
+    <div id="res-reflections"><!-- rendered by JS --></div>
+
+    <div class="divider"></div>
+
+    <span class="section-label">Boundary + support script</span>
+    <div id="res-script"><!-- rendered by JS --></div>
+
+    <div class="results-actions">
+      <button class="btn btn-outline" onclick="goTo('screen-resources')">Explore resources →</button>
+      <button class="btn btn-outline" onclick="goTo('screen-about')">Book a free call →</button>
+      <button class="btn btn-ghost" onclick="restartQuiz()">Retake the check-in</button>
+    </div>
+  </div>
+  <div class="footer">Results are private. Nothing is saved or transmitted.</div>
+</div>
+
+
+<!-- ════════════════════
+     SCREEN 4: RESOURCES
+════════════════════ -->
+<div id="screen-resources" class="screen">
+  <nav class="nav">
+    <span class="nav-logo"><span>S</span>HOUSE Check-In</span>
+    <div class="nav-menu">
+      <button class="nav-btn" onclick="goTo('screen-welcome')">Home</button>
+      <button class="nav-btn" onclick="goTo('screen-about')">About</button>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="resources-header">
+      <span class="eyebrow">Resource Library</span>
+      <h2>Tools by SHOUSE pillar</h2>
+      <p style="font-size:14px; margin-bottom:1rem;">Select a pillar to explore strategies, scripts, and practical tools.</p>
+      <div class="pillar-tab-row" id="pillar-tabs">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+    <div id="pillar-panels">
+      <!-- rendered by JS -->
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-primary" onclick="startQuiz()">Take the full check-in →</button>
+    <button class="btn btn-ghost mt-sm" style="margin-top:0.625rem;" onclick="goTo('screen-about')">Book a free consultation</button>
+  </div>
+  <div class="footer">Dr. Amanda Shouse · shouse.method · Educational use only</div>
+</div>
+
+
+<!-- ════════════════════
+     SCREEN 5: ABOUT
+════════════════════ -->
+<div id="screen-about" class="screen">
+  <nav class="nav">
+    <span class="nav-logo"><span>S</span>HOUSE Check-In</span>
+    <div class="nav-menu">
+      <button class="nav-btn" onclick="goTo('screen-welcome')">Home</button>
+      <button class="nav-btn" onclick="startQuiz()">Check-In</button>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="about-header">
+      <span class="eyebrow">About</span>
+    </div>
+
+    <div class="about-card">
+      <div class="about-top">
+        <span class="eyebrow">Dr. Amanda Shouse</span>
+        <h2>Leadership & Neurodiversity Strategist</h2>
+        <p>Doctorate in Leadership & Innovation · Springfield, MO · Virtual services available</p>
+      </div>
+      <div class="about-body">
+        <p>I help capable adults and organizations stop surviving success and start building systems that work in real life. My approach is practical, research-grounded, and trauma-aware — without being clinical.</p>
+        <p>For over 15 years I've worked inside high-stakes environments — classrooms, families, organizations — where expectations are high and margin for error is low.</p>
+        <ul class="credential-list">
+          <li>Doctorate in Leadership &amp; Innovation</li>
+          <li>Neurodiversity-informed systems practice</li>
+          <li>CPI Advanced trained — complex behavior support</li>
+          <li>15+ years in education, leadership, and organizational consulting</li>
+        </ul>
+        <p style="font-size:13px; color:var(--ink-muted);">This work is educational and strategic — not therapy or clinical treatment.</p>
+      </div>
+    </div>
+
+    <span class="section-label" style="margin-bottom:0.75rem; display:block;">Ways to work together</span>
+    <div class="services-grid" id="services-list"><!-- rendered by JS --></div>
+
+    <div class="book-card">
+      <span class="eyebrow">Ready to start?</span>
+      <h2>Free 20-Minute Strategy Call</h2>
+      <p>Clarity before commitment. No pressure, no obligation — just a focused conversation about where you are and what might help.</p>
+      <a href="https://www.dramandashouse.com/book-online" class="btn btn-white btn-sm btn" target="_blank" rel="noopener">Schedule a free call →</a>
+    </div>
+
+    <div class="boundary-box">
+      <h3>A note on scope</h3>
+      <p>These services are educational and strategic — not therapy, counseling, crisis support, or clinical treatment. If you need clinical or crisis care, I will always encourage you toward the right professional support.</p>
+    </div>
+  </div>
+  <div class="footer">Dr. Amanda Shouse · Leadership-informed · Neurodiversity-aware · Trauma-aware</div>
+</div>
+
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+
+const PILLARS = {
+  S1: { key:'S1', letter:'S', name:'Safety', sub:'Internal & external stability' },
+  H:  { key:'H',  letter:'H', name:'Habits', sub:'Without relying on willpower' },
+  O:  { key:'O',  letter:'O', name:'Ownership', sub:'Agency without over-functioning' },
+  U:  { key:'U',  letter:'U', name:'Understanding', sub:'Your wiring and patterns' },
+  S2: { key:'S2', letter:'St', name:'Structure', sub:'That flexes with capacity' },
+  E:  { key:'E',  letter:'E', name:'Ethics', sub:'Alignment and integrity' }
+};
+
+const QUESTIONS = [
+  { pillar:'S1', text:'I have enough predictability in my day that my brain can actually settle and engage.' },
+  { pillar:'S1', text:'My environment — home, work, relationships — feels stable enough to function from, rather than just survive.' },
+  { pillar:'H', text:'My daily routines can survive a hard week — illness, disruption, or stress — without completely collapsing.' },
+  { pillar:'H', text:'I take consistent action on what matters most without needing to rely on motivation or discipline.' },
+  { pillar:'O', text:'I have a clear sense of what is mine to act on versus what belongs to someone else.' },
+  { pillar:'O', text:'I make decisions from a grounded place, rather than from guilt, pressure, or over-responsibility.' },
+  { pillar:'U', text:'I understand how my own patterns, energy, and nervous system shape the way I function day to day.' },
+  { pillar:'U', text:'I can recognize my own early warning signs when I\'m approaching overwhelm or shutdown.' },
+  { pillar:'S2', text:'My planning systems and routines are designed for my real capacity — not an idealized version of me.' },
+  { pillar:'S2', text:'When life gets hard, I have a "floor" version of my day that keeps things stable without requiring peak performance.' },
+  { pillar:'E', text:'My choices and systems feel aligned with my values — not just with what\'s expected or demanded of me.' },
+  { pillar:'E', text:'I lead my own life in a way that feels honest, sustainable, and ethically sound — at work, at home, and with myself.' }
+];
+
+const RESULTS = {
+  S1: {
+    headline: 'Safety — Your Foundation Needs Attention',
+    summary: 'Your responses suggest that predictability, environmental stability, or nervous system safety are the area most in need of support right now. Before other systems can hold, the foundation has to be steadier.',
+    steps: [
+      { type: 'Immediate action', text: 'Identify one recurring daily disruption and add a single buffer to it — a 5-minute transition, a pre-set decision, or a protected window before a demanding task.' },
+      { type: 'System move', text: 'Map your three highest-cognitive-demand moments in a typical day. Are they placed when your real capacity is available? Shift one if not.' },
+      { type: 'Longer-term', text: 'Build one predictable anchor into each day — same time, low-effort, non-negotiable. This signals safety to your nervous system before you need it.' }
+    ],
+    reflections: [
+      'What part of your current environment consistently disrupts your ability to function? What would it take — even partially — to buffer that?',
+      'Where in your day do you feel most settled and able to think clearly? What conditions made that possible?'
+    ],
+    script: 'When you\'re pulled into something before you\'re ready: "I need a few minutes to shift gears before we get into this. I\'ll be with you shortly."'
+  },
+  H: {
+    headline: 'Habits — Your Routines Need a Realistic Redesign',
+    summary: 'Your responses suggest that your current habits and routines may be fragile — built for good days, but not designed to survive the hard ones. This isn\'t a discipline problem. It\'s a systems design problem.',
+    steps: [
+      { type: 'Immediate action', text: 'Pick one routine that collapses when you\'re depleted. Strip it down to its smallest survivable version — the thing you can still do at 40% capacity.' },
+      { type: 'System move', text: 'Audit your current habits: which ones assume peak energy? Those are fragile by design. Redesign one to require half the effort and still count.' },
+      { type: 'Longer-term', text: 'Create a "floor day" plan: the minimum set of habits that keep your life stable. This isn\'t settling — it\'s strategic resilience.' }
+    ],
+    reflections: [
+      'What habit or routine do you most often abandon when life gets hard? What would a version of it look like that could survive a bad week?',
+      'What assumptions are built into your current routines about your energy or consistency? Are those assumptions realistic?'
+    ],
+    script: 'When you\'re behind and spiraling: "This is the floor version, not the ideal version — and the floor version still counts."'
+  },
+  O: {
+    headline: 'Ownership — Clarifying What\'s Actually Yours to Carry',
+    summary: 'Your responses suggest that over-functioning, unclear boundaries, or difficulty separating your responsibility from others\' may be a current drain. Ownership isn\'t about doing more — it\'s about knowing what\'s yours and releasing the rest.',
+    steps: [
+      { type: 'Immediate action', text: 'List three things currently on your plate. For each one, name honestly: is this mine to solve, mine to support, or mine to release?' },
+      { type: 'System move', text: 'Identify one place where you regularly take on more than is yours. What is the actual cost? What would stepping back — even 20% — require?' },
+      { type: 'Longer-term', text: 'Create a simple decision filter: before saying yes, ask — "Is this mine? Do I have capacity? Is this aligned with what matters most?" Use it consistently for 30 days.' }
+    ],
+    reflections: [
+      'Where are you currently carrying more than is actually yours? What keeps you from setting it down?',
+      'What would change — for you and for others — if you over-functioned just a little less in one area?'
+    ],
+    script: 'When you\'re about to take on something that isn\'t yours: "Let me think about what part of this is actually mine to act on — and get back to you."'
+  },
+  U: {
+    headline: 'Understanding — Your Self-Knowledge Needs Deepening',
+    summary: 'Your responses suggest that understanding your own wiring, patterns, or early warning signs may be underdeveloped right now. This isn\'t a personal failing — it\'s information. Self-knowledge is the foundation for every other system.',
+    steps: [
+      { type: 'Immediate action', text: 'Today, notice: when did you feel most capable and clear? What conditions made that possible? Start building that data intentionally.' },
+      { type: 'System move', text: 'Identify one recurring pattern — avoidance, shutdown, perfectionism, over-commitment. Name what usually precedes it. That\'s your leading indicator to watch for.' },
+      { type: 'Longer-term', text: 'Keep a simple capacity log for two weeks — time of day, energy level, what helped, what didn\'t. Patterns will emerge that willpower alone can\'t replace.' }
+    ],
+    reflections: [
+      'What is one recurring pattern in how you respond to pressure or uncertainty that you\'d benefit from understanding better?',
+      'When do you feel most like yourself and functioning well? What are the conditions that make that possible?'
+    ],
+    script: 'When you catch yourself in a familiar stuck place: "This is a pattern — not a personal failing. What does this pattern usually need?"'
+  },
+  S2: {
+    headline: 'Structure — Your Systems Need to Flex, Not Break',
+    summary: 'Your responses suggest that your current planning systems may assume a level of consistency, energy, or predictability that real life doesn\'t always provide. Adaptive structure means scaffolding that bends rather than breaks under pressure.',
+    steps: [
+      { type: 'Immediate action', text: 'Look at your current weekly plan. Does it account for variable capacity? If not, add one tier: a "low capacity" version of today that is still a real plan.' },
+      { type: 'System move', text: 'Design a simple three-mode week: full capacity, medium, and depleted. Decide in advance what gets dropped in each mode — so you\'re not deciding in crisis.' },
+      { type: 'Longer-term', text: 'Audit your planning tools. Are they built for your real life — including your hardest weeks — or only for your best ones? Redesign one system to survive both.' }
+    ],
+    reflections: [
+      'What does your current planning system assume about your capacity? Is it built for your best days, your average days, or all of them?',
+      'What systems or routines consistently collapse under pressure? What would a more flexible version of each one look like?'
+    ],
+    script: 'When you\'re behind and your plan has fallen apart: "What does today actually require — not what I expected of myself, but what\'s actually necessary right now?"'
+  },
+  E: {
+    headline: 'Ethics — Your Alignment Needs Attention',
+    summary: 'Your responses suggest that values alignment, ethical decision-making, or the integrity between your stated priorities and daily life may be an area of tension. This isn\'t about perfection — it\'s about closing the gap between who you want to be and how your systems currently function.',
+    steps: [
+      { type: 'Immediate action', text: 'Name one place in your life where there is a gap between what you value and how you\'re actually operating. Name it clearly without judgment — just as information.' },
+      { type: 'System move', text: 'Create a simple values filter for decisions this week: "Is this aligned? Is this sustainable? Is this honest?" Apply it to one decision per day.' },
+      { type: 'Longer-term', text: 'Identify one commitment, obligation, or habit that consistently conflicts with your values. What would it take to close that gap — even partially?' }
+    ],
+    reflections: [
+      'Where is there a gap between what you value and how you\'re actually operating right now? What is that gap costing you?',
+      'What would it look like to lead your own life in a way that feels more honest and sustainable — not perfect, but closer to aligned?'
+    ],
+    script: 'When you\'re about to say yes to something that doesn\'t fit: "Before I commit to this — does it align with what I\'ve said matters most to me?"'
+  }
+};
+
+const RESOURCE_DATA = [
+  {
+    key: 'S1', letter: 'S', name: 'Safety',
+    intro: 'Functional safety means having enough predictability and environmental stability that your brain can engage rather than just survive. This is not emotional processing — it\'s structural.',
+    sub: 'Not emotional processing — functional',
+    items: [
+      { label: 'What safety means here', body: 'Safety in the SHOUSE framework is about predictability, clarity, and enough environmental stability for the brain to shift out of threat-response. It includes physical environment, relational predictability, schedule consistency, and sensory load.', resources: ['Identify your three highest-demand daily moments and protect the time before each one', 'Audit your environment for chronic irritants — noise, clutter, interruption — and address one', 'Build a "daily anchor": a consistent, low-effort moment that signals stability'] },
+      { label: 'When safety is low', body: 'Low safety often looks like: constant reactivity, difficulty settling, hypervigilance about others\' moods, inability to rest, and a sense that the floor could drop at any time.', resources: ['Name what is predictable in your current day — start there and build outward', 'Reduce decision-making in morning hours when possible', 'Identify one person or place that consistently feels safe and schedule intentional contact'] },
+      { label: 'Scripts for safety needs', body: 'Language that protects your functional safety without over-explaining:', resources: ['"I need a few minutes before we get into this."', '"I work better with a heads-up — can you give me some advance notice?"', '"That\'s a lot to process. I\'ll get back to you."'] }
+    ]
+  },
+  {
+    key: 'H', letter: 'H', name: 'Habits',
+    intro: 'Habits that hold are not built on motivation or discipline. They are designed to work with variable energy, executive function, and real-life disruption.',
+    sub: 'Without relying on willpower',
+    items: [
+      { label: 'Designing habits that survive', body: 'Most habits fail not because of weak character but because they were designed for ideal conditions. Sustainable habits are built with a floor version — the minimum viable action that still counts — and are not dependent on feeling ready.', resources: ['Strip every important habit to its smallest survivable form', 'Pair new habits with existing anchors (after coffee, before bed)', 'Remove one friction point from a habit you keep abandoning'] },
+      { label: 'Habit stacking for low capacity', body: 'When executive function is low, complex habits fall apart first. Habit stacking — linking new behaviors to already-automatic ones — reduces the cognitive cost of consistency.', resources: ['Identify three already-automatic behaviors in your day to use as anchors', 'Attach one new behavior to each anchor', 'Review and adjust after two weeks — not before'] },
+      { label: 'Scripts for habit resets', body: 'What to tell yourself when the routine breaks:', resources: ['"The floor version still counts."', '"Starting over is part of the system, not evidence it\'s broken."', '"What\'s the smallest version of this I can do right now?"'] }
+    ]
+  },
+  {
+    key: 'O', letter: 'O', name: 'Ownership',
+    intro: 'Ownership is about reclaiming decision-making clarity — knowing what is yours to act on, and what belongs to someone else. It reduces guilt without reducing genuine responsibility.',
+    sub: 'Agency without over-functioning',
+    items: [
+      { label: 'Separating your load from others\'', body: 'Over-functioning often masquerades as responsibility. Distinguishing between "mine to solve," "mine to support," and "mine to release" is a practical skill that reduces chronic depletion without abandoning care.', resources: ['For each current obligation, ask: whose problem is this actually?', 'Identify one area where you are solving a problem that belongs to someone else', 'Practice saying "I trust you to handle that" and meaning it'] },
+      { label: 'Decision fatigue and ownership', body: 'When every decision feels like yours to make, cognitive load compounds until thinking clearly is almost impossible. Ownership work includes establishing which decisions are not yours — permanently.', resources: ['Create a "not mine" list for recurring decisions you currently absorb', 'Delegate one low-stakes decision this week without following up', 'Reduce the number of choices in your own daily systems'] },
+      { label: 'Scripts for boundary-setting', body: 'Direct, non-apologetic language for returning what isn\'t yours:', resources: ['"That\'s a decision for you — I trust your judgment."', '"I\'m not the right person to solve this one."', '"I can support you, but I can\'t carry this for you."'] }
+    ]
+  },
+  {
+    key: 'U', letter: 'U', name: 'Understanding',
+    intro: 'Self-knowledge isn\'t about diagnosis — it\'s about recognizing how your specific brain, history, and nervous system shape how you function, decide, and recover.',
+    sub: 'Your wiring and patterns',
+    items: [
+      { label: 'Learning your own operating system', body: 'Everyone has a set of conditions under which they function best — and a set of conditions that reliably lead to shutdown, avoidance, or overwhelm. Mapping your own patterns is not navel-gazing; it\'s practical systems design.', resources: ['Track your energy level twice a day for one week — note what preceded each reading', 'Identify your three most reliable functioning conditions (time, place, relational context)', 'Identify your three most reliable depletion triggers'] },
+      { label: 'Pattern recognition', body: 'Many adults in high-responsibility roles have internalized the belief that patterns are character flaws. They are not. They are information. Recognizing your leading indicators — the early signs before shutdown or overwhelm — gives you the ability to intervene before the system fails.', resources: ['Name your three most common early warning signs', 'Identify what usually precedes each warning sign', 'Create a one-step intervention for each — something you can do before escalation'] },
+      { label: 'Scripts for self-knowledge', body: 'Language that normalizes your patterns without pathologizing them:', resources: ['"This is a pattern for me, not a personal failing."', '"I\'m approaching my limit — I need to adjust before I hit the wall."', '"I know how this usually goes. Let me get ahead of it."'] }
+    ]
+  },
+  {
+    key: 'S2', letter: 'St', name: 'Structure',
+    intro: 'Adaptive structure is scaffolding that bends rather than breaks under pressure. The goal is systems that hold on your worst days — not just your best ones.',
+    sub: 'That flexes with capacity',
+    items: [
+      { label: 'Building for variable capacity', body: 'Most planning systems are designed for consistent, linear energy. Real life — especially for people with complex nervous systems, caregiving roles, or long histories of high responsibility — is not consistent. Structure that works must be designed for the full range of your capacity, not just the top.', resources: ['Design a three-tier week: full capacity, medium, depleted. Know what changes in each.', 'Identify which tasks require your highest-functioning state and protect them accordingly', 'Build your schedule around your real energy patterns, not idealized ones'] },
+      { label: 'Planning tools and executive function', body: 'No planning tool works if it doesn\'t account for executive functioning variability. Tools that require consistent initiation, sustained attention, or complex decision-making will fail on hard days. Simple, low-friction systems are not lazy — they are smart.', resources: ['Reduce the number of steps required to start any important task', 'Use time-blocking for cognitive-demand work — not just scheduling', 'Keep your planning system visible and physical if digital tools cause avoidance'] },
+      { label: 'Scripts for structural repair', body: 'What to say when the plan falls apart:', resources: ['"What does today actually require — not what I planned, but what\'s actually necessary?"', '"Floor version. What\'s the one thing that keeps tomorrow viable?"', '"The structure didn\'t fail me. I just need to flex it."'] }
+    ]
+  },
+  {
+    key: 'E', letter: 'E', name: 'Ethics',
+    intro: 'Ethics in the SHOUSE framework is about alignment — closing the gap between your stated values and the way your actual systems function. Not perfection. Integrity.',
+    sub: 'Alignment and integrity',
+    items: [
+      { label: 'Values alignment in daily systems', body: 'Ethical living is not primarily about grand decisions — it\'s about whether your daily systems reflect what you actually believe. When there is a persistent gap between stated values and daily practice, the result is not just inconsistency. It is chronic internal friction.', resources: ['Audit one area of your life for alignment: does how you operate here match what you say matters?', 'Identify one commitment that consistently conflicts with your values', 'Name what closing that gap would require — then decide if you\'re willing'] },
+      { label: 'Ethical leadership of your own life', body: 'Leading your own life ethically means making decisions that you can stand behind — not just decisions that please others or follow the path of least resistance. It also means holding your systems to a standard of sustainability and honesty.', resources: ['Create a simple decision filter: Is this aligned? Is this sustainable? Is this honest?', 'Review one recent decision through an ethical lens — without judgment, just clarity', 'Identify where you are performing values rather than practicing them'] },
+      { label: 'Scripts for ethical clarity', body: 'Language that slows down decisions and reconnects to values:', resources: ['"Before I commit — does this align with what I\'ve said matters most?"', '"I need to think about whether this is actually mine to do or just mine to feel responsible for."', '"Let me sit with this before I answer. I want to make sure it\'s honest."'] }
+    ]
+  }
+];
+
+const SERVICES = [
+  { name: 'Strategic Check-In Session', desc: '90-min, one-time clarity session. Practical next steps without ongoing commitment.', price: '$275' },
+  { name: 'High Achiever Reset™', desc: '8-week short-term support for capable adults in survival mode.', price: '8 weeks' },
+  { name: 'Life Re-Design', desc: 'Longer-term, individualized systems work for brains that don\'t run on autopilot.', price: '12 weeks' },
+  { name: 'The SHOUSE Method™', desc: '6-week guided cohort program — education, strategy, and integration.', price: '$595' },
+  { name: 'Family & Home Strategy', desc: 'Systems-focused support for caregivers navigating school and behavioral complexity.', price: 'On-site' },
+  { name: 'Ethical Culture & Leadership Audits', desc: 'Non-punitive consulting for organizations seeking clarity and alignment.', price: 'Custom' }
+];
+
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let currentQ = 0;
+let answers = {};
+
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0;
+  answers = {};
+  renderQuestion();
+  goTo('screen-quiz');
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+
+/* ═══════════════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════════════ */
+function renderQuestion() {
+  const total = QUESTIONS.length;
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round(((currentQ + 1) / total) * 100);
+  const pillar = PILLARS[q.pillar];
+
+  document.getElementById('q-label').textContent = `Question ${currentQ + 1} of ${total}`;
+  document.getElementById('q-pct').textContent = `${pct}%`;
+  document.getElementById('q-progress').style.width = `${pct}%`;
+
+  const selected = answers[currentQ];
+  let scaleHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const isSelected = selected === i ? ' selected' : '';
+    scaleHTML += `<button class="scale-option${isSelected}" onclick="selectAnswer(${i})">${i}</button>`;
+  }
+
+  document.getElementById('q-block').innerHTML = `
+    <span class="q-pillar-tag">${pillar.letter} — ${pillar.name}</span>
+    <p class="q-text">${q.text}</p>
+    <div class="scale-wrap">
+      <div class="scale-options">${scaleHTML}</div>
+      <div class="scale-labels"><span>Not at all</span><span>Consistently</span></div>
+    </div>`;
+
+  document.getElementById('btn-prev').style.opacity = currentQ === 0 ? '0.3' : '1';
+  document.getElementById('btn-prev').disabled = currentQ === 0;
+  document.getElementById('btn-next').textContent = currentQ === total - 1 ? 'See my results →' : 'Next';
+}
+
+function selectAnswer(val) {
+  answers[currentQ] = val;
+  document.querySelectorAll('.scale-option').forEach((el, i) => {
+    el.classList.toggle('selected', i + 1 === val);
+  });
+}
+
+function nextQ() {
+  if (answers[currentQ] === undefined) {
+    document.getElementById('q-block').style.outline = '2px solid var(--salmon-light)';
+    document.getElementById('q-block').style.borderRadius = 'var(--radius)';
+    setTimeout(() => { document.getElementById('q-block').style.outline = ''; }, 1000);
+    return;
+  }
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    computeAndShowResults();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════════════════ */
+function computeAndShowResults() {
+  const pillarKeys = Object.keys(PILLARS);
+  const scores = {};
+  pillarKeys.forEach(k => { scores[k] = 0; });
+
+  QUESTIONS.forEach((q, i) => {
+    scores[q.pillar] = (scores[q.pillar] || 0) + (answers[i] || 3);
+  });
+
+  const maxPer = { S1:10, H:10, O:10, U:10, S2:10, E:10 };
+  const normed = {};
+  pillarKeys.forEach(k => { normed[k] = Math.round((scores[k] / maxPer[k]) * 100); });
+
+  const sorted = [...pillarKeys].sort((a, b) => normed[a] - normed[b]);
+  const topKey = sorted[0];
+  const topPillar = PILLARS[topKey];
+  const result = RESULTS[topKey];
+
+  document.getElementById('res-headline').textContent = 'Your primary area right now:';
+
+  document.getElementById('res-banner').innerHTML = `
+    <span class="eyebrow">${topPillar.letter} — ${topPillar.name}</span>
+    <h2>${result.headline.replace(topPillar.name + ' — ', '')}</h2>
+    <p>${result.summary}</p>`;
+
+  const scoreGrid = document.getElementById('res-score-grid');
+  scoreGrid.innerHTML = '';
+  pillarKeys.forEach(k => {
+    const p = PILLARS[k];
+    const pct = normed[k];
+    const isTop = k === topKey;
+    scoreGrid.innerHTML += `
+      <div class="score-cell${isTop ? ' top' : ''}">
+        <span class="score-cell-letter">${p.letter}</span>
+        <span class="score-cell-name">${p.name}</span>
+        <div class="score-cell-bar-track"><div class="score-cell-bar-fill" style="width:${pct}%"></div></div>
+        <span class="score-cell-num">${pct}%</span>
+      </div>`;
+  });
+
+  const stepsEl = document.getElementById('res-steps');
+  stepsEl.innerHTML = '';
+  result.steps.forEach(s => {
+    stepsEl.innerHTML += `<div class="step-card"><div class="step-type">${s.type}</div><div class="step-text">${s.text}</div></div>`;
+  });
+
+  const reflEl = document.getElementById('res-reflections');
+  reflEl.innerHTML = '';
+  result.reflections.forEach(r => {
+    reflEl.innerHTML += `<div class="reflect-card"><p>${r}</p></div>`;
+  });
+
+  document.getElementById('res-script').innerHTML = `
+    <div class="script-card">
+      <span class="script-label">Boundary &amp; support script</span>
+      <p>${result.script}</p>
+    </div>`;
+
+  goTo('screen-results');
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RESOURCES
+═══════════════════════════════════════════════════ */
+function buildResources() {
+  const tabsEl = document.getElementById('pillar-tabs');
+  const panelsEl = document.getElementById('pillar-panels');
+  tabsEl.innerHTML = '';
+  panelsEl.innerHTML = '';
+
+  RESOURCE_DATA.forEach((pillar, pi) => {
+    const isFirst = pi === 0;
+    tabsEl.innerHTML += `<button class="pillar-tab${isFirst ? ' active' : ''}" onclick="switchPillar('${pillar.key}')" id="tab-${pillar.key}">${pillar.letter} · ${pillar.name}</button>`;
+
+    let accItems = '';
+    pillar.items.forEach((item, ii) => {
+      let resItems = item.resources.map(r => `<div class="resource-item">${r}</div>`).join('');
+      accItems += `
+        <div class="accordion-item" id="acc-${pillar.key}-${ii}">
+          <button class="accordion-trigger" onclick="toggleAccordion('${pillar.key}', ${ii})">
+            <span>${item.label}</span>
+            <span class="accordion-icon">+</span>
+          </button>
+          <div class="accordion-body">
+            <p>${item.body}</p>
+            ${resItems}
+          </div>
+        </div>`;
+    });
+
+    panelsEl.innerHTML += `
+      <div class="pillar-panel${isFirst ? ' active' : ''}" id="panel-${pillar.key}">
+        <div class="pillar-intro">
+          <div class="pillar-intro-sub">${pillar.letter} — ${pillar.name}</div>
+          <div class="pillar-intro-title">${pillar.sub}</div>
+          <p style="font-size:14px; line-height:1.6; color:var(--ink-soft);">${pillar.intro}</p>
+        </div>
+        ${accItems}
+      </div>`;
+  });
+}
+
+function switchPillar(key) {
+  document.querySelectorAll('.pillar-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pillar-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + key).classList.add('active');
+  document.getElementById('panel-' + key).classList.add('active');
+}
+
+function toggleAccordion(pillarKey, idx) {
+  const el = document.getElementById(`acc-${pillarKey}-${idx}`);
+  el.classList.toggle('open');
+}
+
+
+/* ═══════════════════════════════════════════════════
+   ABOUT / SERVICES
+═══════════════════════════════════════════════════ */
+function buildServices() {
+  const el = document.getElementById('services-list');
+  el.innerHTML = '';
+  SERVICES.forEach(s => {
+    el.innerHTML += `
+      <div class="service-card">
+        <div class="service-dot"></div>
+        <div>
+          <h3>${s.name}</h3>
+          <p>${s.desc}</p>
+        </div>
+      </div>`;
+  });
+}
+
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  buildResources();
+  buildServices();
+  renderQuestion();
+});
+
+/* Sticky nav shadow on scroll */
+window.addEventListener('scroll', () => {
+  document.querySelectorAll('.nav').forEach(n => {
+    n.classList.toggle('scrolled', window.scrollY > 10);
+  });
+}, { passive: true });
+</script>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "SHOUSE Check-In",
+  short_name: "SHOUSE",
+  description: "A practical self-assessment to identify which SHOUSE area needs the most support right now.",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#F5EDE6",
+  theme_color: "#F5EDE6",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='28' fill='%23C4725A'/><text x='50%' y='56%' font-family='Georgia,serif' font-size='96' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>S</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='72' fill='%23C4725A'/><text x='50%' y='56%' font-family='Georgia,serif' font-size='280' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>S</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+</script>
+
+</body>
+</html>
